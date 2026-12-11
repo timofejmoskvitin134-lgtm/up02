@@ -151,7 +151,8 @@ namespace moskv
                             if (reader.Read())
                             {
                                 string dbPassword = reader["UserPassword"].ToString();
-                                if (dbPassword == password)
+                                string inputHash = HashHelper.GetHash(password); 
+                                if (dbPassword == inputHash || dbPassword == password)
                                 {
                                     role = reader["RoleName"].ToString();
                                     fullNameFromDb = reader["UserFullName"].ToString();
