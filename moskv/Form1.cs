@@ -26,7 +26,7 @@ namespace moskv
 
             // Загружаем пользователей в ComboBox
             LoadUsersToCombo();
-
+            //Блокировка на 10 секунд
             // Настройка таймера блокировки (10 секунд по ТЗ)
             blockTimer.Interval = 1000;
             blockTimer.Tick += BlockTimer_Tick;
