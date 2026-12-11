@@ -94,6 +94,7 @@
     <Compile Include="FormSettings.Designer.cs">
       <DependentUpon>FormSettings.cs</DependentUpon>
     </Compile>
+    <Compile Include="HashHelper.cs" />
     <Compile Include="klienti.cs">
       <SubType>Form</SubType>
     </Compile>

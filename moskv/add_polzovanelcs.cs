@@ -247,7 +247,7 @@ namespace moskv
                     {
                         cmd.Parameters.AddWithValue("@fio", textBox1.Text.Trim());
                         cmd.Parameters.AddWithValue("@login", textBox2.Text.Trim());
-                        cmd.Parameters.AddWithValue("@pwd", textBox3.Text.Trim());
+                        cmd.Parameters.AddWithValue("@pwd", HashHelper.GetHash(textBox3.Text.Trim()));
                         cmd.Parameters.AddWithValue("@role", comboBox1.SelectedValue);
                         cmd.ExecuteNonQuery();
                     }
@@ -282,7 +282,7 @@ namespace moskv
                     {
                         cmd.Parameters.AddWithValue("@fio", textBox1.Text.Trim());
                         cmd.Parameters.AddWithValue("@login", textBox2.Text.Trim());
-                        cmd.Parameters.AddWithValue("@pwd", textBox3.Text.Trim());
+                        cmd.Parameters.AddWithValue("@pwd", HashHelper.GetHash(textBox3.Text.Trim()));
                         cmd.Parameters.AddWithValue("@role", comboBox1.SelectedValue);
                         cmd.Parameters.AddWithValue("@id", userId);
                         cmd.ExecuteNonQuery();
