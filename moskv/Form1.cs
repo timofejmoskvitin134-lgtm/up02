@@ -139,6 +139,7 @@ namespace moskv
                     using (var conn = new MySqlConnection(ConnectionString))
                     {
                         conn.Open();
+                        //Логика работы списка
                         // Ищем по ФИО
                         string sql = "SELECT UserPassword, RoleName FROM `User` u JOIN Role r ON u.RoleID = r.RoleID WHERE UserFullName = @fio";
                         using (var cmd = new MySqlCommand(sql, conn))
