@@ -260,5 +260,11 @@ namespace moskv
                 Application.Exit();
             }
         }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+           FormSettings fs = new FormSettings();
+            fs.Show();
+        }
     }
 }
