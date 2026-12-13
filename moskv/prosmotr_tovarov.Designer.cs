@@ -82,7 +82,7 @@
             this.comboBoxSort.FormattingEnabled = true;
             this.comboBoxSort.Location = new System.Drawing.Point(659, 447);
             this.comboBoxSort.Name = "comboBoxSort";
-            this.comboBoxSort.Size = new System.Drawing.Size(259, 30);
+            this.comboBoxSort.Size = new System.Drawing.Size(310, 30);
             this.comboBoxSort.TabIndex = 36;
             // 
             // button2
@@ -146,7 +146,7 @@
             this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridView1.Location = new System.Drawing.Point(11, 38);
             this.dataGridView1.Name = "dataGridView1";
-            this.dataGridView1.Size = new System.Drawing.Size(906, 401);
+            this.dataGridView1.Size = new System.Drawing.Size(958, 401);
             this.dataGridView1.TabIndex = 0;
             // 
             // button5
@@ -238,9 +238,9 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Location = new System.Drawing.Point(413, 556);
+            this.pictureBox1.Location = new System.Drawing.Point(409, 556);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(94, 73);
+            this.pictureBox1.Size = new System.Drawing.Size(98, 73);
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 101;
             this.pictureBox1.TabStop = false;
