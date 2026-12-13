@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
@@ -19,7 +20,6 @@ namespace moskv
 
         private void prosmotr_tovarov_Load(object sender, EventArgs e)
         {
-
             if (label21 != null) label21.Text = CurrentUser.FullName;
             if (label20 != null) label20.Text = CurrentUser.Role;
 
@@ -32,13 +32,11 @@ namespace moskv
             dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.MultiSelect = false;
 
-            // Настройка PictureBox
             if (pictureBox1 != null)
             {
                 pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             }
 
-            // Очистка выделения при загрузке/пагинации
             dataGridView1.DataBindingComplete += (s, ev) =>
             {
                 BeginInvoke(new Action(() =>
@@ -65,10 +63,10 @@ namespace moskv
                 comboBoxSort.Items.Clear();
                 comboBoxSort.Items.AddRange(new object[]
                 {
-            "По названию (А-Я)",
-            "По названию (Я-А)",
-            "Цена: по возрастанию",
-            "Цена: по убыванию"
+                    "По названию (А-Я)",
+                    "По названию (Я-А)",
+                    "Цена: по возрастанию",
+                    "Цена: по убыванию"
                 });
                 comboBoxSort.SelectedIndex = 0;
                 comboBoxSort.SelectedIndexChanged += (s, ev) => ApplySort();
@@ -87,7 +85,21 @@ namespace moskv
                 string article = dataGridView1.Rows[ev.RowIndex].Cells["Артикул"].Value?.ToString();
                 if (string.IsNullOrEmpty(article)) return;
 
+                int stock = Convert.ToInt32(dataGridView1.Rows[ev.RowIndex].Cells["Остаток"].Value ?? 0);
+                int discount = 0;
+
+                if (stock > 1000) discount = 20;
+                else if (stock > 500) discount = 15;
+                else if (stock > 200) discount = 10;
+
+                if (labelDiscount != null)
+                {
+                    labelDiscount.Text = discount > 0 ? discount + "%" : "0%";
+                    labelDiscount.ForeColor = discount > 0 ? Color.Red : Color.Black;
+                }
+
                 if (pictureBox1 != null) pictureBox1.Image = null;
+                if (richTextBox1 != null) richTextBox1.Text = "";
 
                 try
                 {
@@ -101,21 +113,22 @@ namespace moskv
                             {
                                 if (reader.Read())
                                 {
+                                    if (richTextBox1 != null)
+                                    {
+                                        richTextBox1.Text = reader.IsDBNull(0) ? "Нет описания" : reader.GetString(0);
+                                    }
 
-                                    // 2. Фото
                                     string photoFile = reader.IsDBNull(1) ? "" : reader.GetString(1);
                                     if (pictureBox1 != null && !string.IsNullOrEmpty(photoFile))
                                     {
-                                        // Ищем картинку в папке Images
-                                        string path = System.IO.Path.Combine(Application.StartupPath, "Images", photoFile);
+                                        string path = Path.Combine(Application.StartupPath, "Images", photoFile);
 
-                                        // Если вдруг картинка лежит в корне программы
-                                        if (!System.IO.File.Exists(path))
-                                            path = System.IO.Path.Combine(Application.StartupPath, photoFile);
+                                        if (!File.Exists(path))
+                                            path = Path.Combine(Application.StartupPath, photoFile);
 
-                                        if (System.IO.File.Exists(path))
+                                        if (File.Exists(path))
                                         {
-                                            using (var fs = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read))
+                                            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read))
                                             {
                                                 pictureBox1.Image = Image.FromStream(fs);
                                             }
@@ -126,7 +139,7 @@ namespace moskv
                         }
                     }
                 }
-                catch {}
+                catch { }
             };
 
             ApplyFilter();
@@ -144,7 +157,7 @@ namespace moskv
                 case 3: order = "p.ProductCost DESC"; break;
             }
 
-            _pager.SetOrderBy(order); // без пересоздания!
+            _pager.SetOrderBy(order);
         }
 
         private void ApplyFilter()
