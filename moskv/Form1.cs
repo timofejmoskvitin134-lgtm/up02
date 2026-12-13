@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Drawing;
-using System.IO;
-using System.Linq;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 
@@ -13,43 +12,49 @@ namespace moskv
            "Server=127.0.0.1;Port=3306;Database=db12;Uid=root;Pwd=root;CharSet=utf8mb4;";
 
         private int failedAttempts = 0;
-        private const int MAX_ATTEMPTS_BEFORE_BLOCK = 2;
+        private string currentCaptcha = "";
+        private bool captchaVisible = false;
         private Timer blockTimer = new Timer();
         private int blockSecondsLeft = 0;
-        private const int BLOCK_SECONDS = 15;
-        private string currentCaptchaAnswer = "";
-        private bool captchaVisible = false;
-        private Random rnd = new Random();
-        private readonly string captchaFolder = Path.Combine(Application.StartupPath, "Captcha");
 
         public Form1()
         {
             InitializeComponent();
 
-            textBox1.MaxLength = 32; 
-            textBox2.MaxLength = 64; 
+            // Настройка пароля
+            if (textBox2 != null) textBox2.PasswordChar = '*';
 
-
-            textBox1.KeyPress += (s, ev) =>
-            {
-                if (char.IsControl(ev.KeyChar)) return;
-                if (!System.Text.RegularExpressions.Regex.IsMatch(ev.KeyChar.ToString(), @"[a-zA-Z0-9]"))
-                    ev.Handled = true;
-            };
-
-            textBox2.KeyPress += (s, ev) =>
-            {
-                if (char.IsControl(ev.KeyChar)) return;
-                if (!System.Text.RegularExpressions.Regex.IsMatch(ev.KeyChar.ToString(), @"[a-zA-Zа-яА-Я0-9]"))
-                    ev.Handled = true;
-            };
-
-            if (textBox2 != null)
-
+            // Загружаем пользователей в ComboBox
+            LoadUsersToCombo();
+            //Блокировка на 10 секунд
+            // Настройка таймера блокировки (10 секунд по ТЗ)
             blockTimer.Interval = 1000;
             blockTimer.Tick += BlockTimer_Tick;
-            button3.Click += (s, e) => LoadCaptcha();
+
+            if (button3 != null) button3.Click += (s, e) => GenerateCaptcha();
+
             SetCaptchaVisible(false);
+        }
+
+        private void LoadUsersToCombo()
+        {
+            try
+            {
+                comboBox1.Items.Clear();
+                using (var conn = new MySqlConnection(ConnectionString))
+                {
+                    conn.Open();
+                    using (var cmd = new MySqlCommand("SELECT UserFullName FROM `User`", conn))
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                            comboBox1.Items.Add(reader.GetString(0));
+                    }
+                }
+                // Добавляем учетку по умолчанию
+                comboBox1.Items.Add("admin (По умолчанию)");
+            }
+            catch (Exception ex) { MessageBox.Show("Ошибка загрузки пользователей: " + ex.Message); }
         }
 
         private void SetCaptchaVisible(bool visible)
@@ -59,213 +64,195 @@ namespace moskv
             textBox3.Visible = visible;
             button3.Visible = visible;
             if (label5 != null) label5.Visible = visible;
-            if (!visible)
-            {
-                textBox3.Clear();
-                currentCaptchaAnswer = "";
-            }
+            if (!visible) textBox3.Clear();
         }
 
-        private void LoadCaptcha()
+        // Генерация капчи с 5 вариантами оформления
+        private void GenerateCaptcha()
         {
-            try
+            Random rnd = new Random();
+            string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            currentCaptcha = "";
+            for (int i = 0; i < 4; i++) currentCaptcha += chars[rnd.Next(chars.Length)];
+
+            Bitmap bmp = new Bitmap(pictureBox2.Width, pictureBox2.Height);
+            using (Graphics g = Graphics.FromImage(bmp))
             {
-                if (!Directory.Exists(captchaFolder)) return;
-                string[] extensions = { "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif" };
-                var files = extensions.SelectMany(ext => Directory.GetFiles(captchaFolder, ext)).ToList();
+                g.SmoothingMode = SmoothingMode.AntiAlias;
 
-                if (files.Count == 0) return;
+                // 1. Фон (выбираем случайный из 5 цветов)
+                Color[] bgColors = { Color.White, Color.LightGray, Color.LightBlue, Color.LightYellow, Color.MistyRose };
+                g.Clear(bgColors[rnd.Next(5)]);
 
-                string file = files[rnd.Next(files.Count)];
-                currentCaptchaAnswer = Path.GetFileNameWithoutExtension(file);
+                // 2. Шум (точки)
+                for (int i = 0; i < 150; i++)
+                    bmp.SetPixel(rnd.Next(bmp.Width), rnd.Next(bmp.Height), Color.FromArgb(rnd.Next(256), rnd.Next(256), rnd.Next(256)));
 
-                if (pictureBox2.Image != null)
+                // 3. Линии шума
+                for (int i = 0; i < 5; i++)
+                    g.DrawLine(new Pen(Color.FromArgb(rnd.Next(256), rnd.Next(256), rnd.Next(256))), rnd.Next(bmp.Width), rnd.Next(bmp.Height), rnd.Next(bmp.Width), rnd.Next(bmp.Height));
+
+                // 4. Символы (выбираем случайный шрифт из 5)
+                string[] fonts = { "Arial", "Times New Roman", "Courier New", "Verdana", "Tahoma" };
+                Font font = new Font(fonts[rnd.Next(5)], 20, FontStyle.Bold);
+
+                for (int i = 0; i < 4; i++)
                 {
-                    var old = pictureBox2.Image;
-                    pictureBox2.Image = null;
-                    old.Dispose();
+                    // Наклоняем символы, чтобы они были не в одной линии
+                    g.TranslateTransform(i * 20 + rnd.Next(5), rnd.Next(5) + 5);
+                    g.RotateTransform(rnd.Next(-15, 15));
+                    g.DrawString(currentCaptcha[i].ToString(), font, Brushes.DarkSlateBlue, 0, 0);
+                    g.ResetTransform();
                 }
-                using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read))
-                {
-                    pictureBox2.Image = Image.FromStream(fs);
-                }
-                pictureBox2.SizeMode = PictureBoxSizeMode.Zoom;
-                textBox3.Clear();
             }
-            catch { }
+            pictureBox2.Image = bmp;
+            textBox3.Clear();
         }
 
-        private bool CheckCaptcha()
-        {
-            return string.Equals(textBox3.Text.Trim(), currentCaptchaAnswer, StringComparison.OrdinalIgnoreCase);
-        }
-
-        // ==================== ВХОД ====================
         private void button1_Click(object sender, EventArgs e)
         {
-            string login = textBox1.Text.Trim();
-            string password = textBox2.Text.Trim();
+            string fio = comboBox1.Text;
+            string password = textBox2.Text;
+            string captchaInput = textBox3.Text;
 
-            if (string.IsNullOrEmpty(login) || string.IsNullOrEmpty(password))
+            if (string.IsNullOrEmpty(fio) || string.IsNullOrEmpty(password))
             {
-                MessageBox.Show("Заполните логин и пароль!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Выберите пользователя и введите пароль!", "Внимание");
                 return;
             }
 
-            if (captchaVisible)
+            // Если капча отображается, проверяем ее
+            if (captchaVisible && !captchaInput.Equals(currentCaptcha, StringComparison.OrdinalIgnoreCase))
             {
-                if (string.IsNullOrEmpty(textBox3.Text.Trim()))
-                {
-                    MessageBox.Show("Введите код с картинки (капчу)!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    textBox3.Focus();
-                    return;
-                }
-                if (!CheckCaptcha())
-                {
-                    RegisterFailedAttempt("Неверная капча!");
-                    return;
-                }
+                RegisterFailedAttempt("Неверная капча!");
+                return;
             }
 
-            // === ПРОВЕРКА В БАЗЕ ДАННЫХ ===
-            string role = null;
-            string fullNameFromDb = "";
-            int userIdFromDb = 0;
+            bool isAdminDefault = fio.Contains("admin (По умолчанию)") && password == "admin";
+            bool isDbUser = false;
+            string role = "";
 
-            try
+            if (!isAdminDefault)
             {
-                using (var conn = new MySqlConnection(ConnectionString))
+                try
                 {
-                    conn.Open();
-                    const string sql = @"
-                        SELECT u.UserID, u.UserPassword, u.UserFullName, r.RoleName 
-                        FROM `User` u
-                        JOIN Role r ON u.RoleID = r.RoleID
-                        WHERE u.UserLogin = @login";
-
-                    using (var cmd = new MySqlCommand(sql, conn))
+                    using (var conn = new MySqlConnection(ConnectionString))
                     {
-                        cmd.Parameters.AddWithValue("@login", login);
-                        using (var reader = cmd.ExecuteReader())
+                        conn.Open();
+                        //Логика работы списка
+                        // Ищем по ФИО
+                        string sql = "SELECT UserPassword, RoleName FROM `User` u JOIN Role r ON u.RoleID = r.RoleID WHERE UserFullName = @fio";
+                        using (var cmd = new MySqlCommand(sql, conn))
                         {
-                            if (reader.Read())
+                            cmd.Parameters.AddWithValue("@fio", fio);
+                            using (var reader = cmd.ExecuteReader())
                             {
-                                string dbPassword = reader["UserPassword"].ToString();
-                                string inputHash = HashHelper.GetHash(password); 
-                                if (dbPassword == inputHash || dbPassword == password)
+                                if (reader.Read())
                                 {
-                                    role = reader["RoleName"].ToString();
-                                    fullNameFromDb = reader["UserFullName"].ToString();
-                                    userIdFromDb = Convert.ToInt32(reader["UserID"]);
+                                    string dbHash = reader["UserPassword"].ToString();
+                                    string inputHash = HashHelper.GetHash(password);
+
+                                    // Сравниваем хеш (или сам пароль, если БД старая)
+                                    if (dbHash == inputHash || dbHash == password)
+                                    {
+                                        isDbUser = true;
+                                        role = reader["RoleName"].ToString();
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Ошибка подключения к БД: " + ex.Message);
-                return;
+                catch { }
             }
 
-            if (role != null)
+            if (isAdminDefault || isDbUser)
             {
-                // Сохраняем данные залогиненного пользователя
-                CurrentUser.UserID = userIdFromDb;
-                CurrentUser.FullName = fullNameFromDb;
-                CurrentUser.Role = role;
-
                 failedAttempts = 0;
-                MessageBox.Show($"Добро пожаловать, {role}!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Успешная авторизация!", "Успех");
 
-                switch (role)
-                {
-                    case "Администратор": new admin().Show(); this.Hide(); break;
-                    case "Товаровед": new tovaroved().Show(); this.Hide(); break;
-                    case "Продавец": new prodavan().Show(); this.Hide(); break;
-                    default:
-                        MessageBox.Show("Неизвестная роль в базе данных.", "Ошибка");
-                        break;
-                }
+                if (isAdminDefault) role = "Администратор";
+
+                if (role == "Администратор") new admin().Show();
+                else if (role == "Товаровед") new tovaroved().Show();
+                else new prodavan().Show();
+
+                this.Hide();
             }
             else
             {
-                RegisterFailedAttempt("Неверный логин или пароль!");
+                // Текст ошибки строго из ТЗ
+                RegisterFailedAttempt("Вы ввели неверный логин или пароль. Пожалуйста, проверьте ещё раз введенные данные.");
             }
         }
 
-        private void RegisterFailedAttempt(string reason)
+        private void button4_Click(object sender, EventArgs e)
+        {
+            FormSettings fs = new FormSettings();
+            fs.Show();
+        }
+
+            private void RegisterFailedAttempt(string message)
         {
             failedAttempts++;
 
             if (failedAttempts == 1 && !captchaVisible)
             {
                 SetCaptchaVisible(true);
-                LoadCaptcha();
-                MessageBox.Show($"{reason}\n\nПопытка {failedAttempts} из {MAX_ATTEMPTS_BEFORE_BLOCK}.\nТеперь для входа потребуется ввести капчу.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                textBox1.Clear(); textBox2.Clear(); textBox3.Clear();
-                textBox1.Focus();
-                return;
+                GenerateCaptcha();
+                MessageBox.Show(message + "\n\nВведите код с картинки.", "Ошибка входа", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                textBox2.Clear();
+                textBox3.Clear();
             }
-
-            if (failedAttempts >= MAX_ATTEMPTS_BEFORE_BLOCK)
+            else if (failedAttempts >= 2)
             {
                 StartBlock();
-                return;
             }
-
-            MessageBox.Show($"{reason}\n\nПопытка {failedAttempts} из {MAX_ATTEMPTS_BEFORE_BLOCK}.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            LoadCaptcha();
-            textBox3.Clear(); textBox3.Focus();
+            else
+            {
+                MessageBox.Show(message + "\n\nПопробуйте снова.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                GenerateCaptcha();
+                textBox3.Clear();
+            }
         }
 
-        // ==================== БЛОКИРОВКА ====================
         private void StartBlock()
         {
-            blockSecondsLeft = BLOCK_SECONDS;
-            MessageBox.Show($"Система заблокирована на {BLOCK_SECONDS} секунд из-за {MAX_ATTEMPTS_BEFORE_BLOCK} неудачных попыток.", "Блокировка", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+            blockSecondsLeft = 10; 
+            MessageBox.Show($"Система заблокирована на 10 секунд из-за неудачных попыток.", "Блокировка", MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            textBox1.Enabled = false; textBox2.Enabled = false; textBox3.Enabled = false;
-            button1.Enabled = false; button2.Enabled = false; button3.Enabled = false;
+            comboBox1.Enabled = false;
+            textBox2.Enabled = false;
+            textBox3.Enabled = false;
+            button1.Enabled = false;
+
             blockTimer.Start();
         }
 
         private void BlockTimer_Tick(object sender, EventArgs e)
         {
             blockSecondsLeft--;
-            if (label5 != null && captchaVisible)
-                label5.Text = $"Блокировка: {blockSecondsLeft} сек.";
+            if (label5 != null) label5.Text = $"Блокировка: {blockSecondsLeft} сек.";
 
             if (blockSecondsLeft <= 0)
             {
                 blockTimer.Stop();
-                textBox1.Enabled = true; textBox2.Enabled = true; textBox3.Enabled = true;
-                button1.Enabled = true; button2.Enabled = true; button3.Enabled = true;
+                comboBox1.Enabled = true;
+                textBox2.Enabled = true;
+                textBox3.Enabled = true;
+                button1.Enabled = true;
 
                 failedAttempts = 0;
-                SetCaptchaVisible(true);
-                LoadCaptcha();
-                textBox1.Clear(); textBox2.Clear(); textBox3.Clear();
-                textBox1.Focus();
-
+                GenerateCaptcha();
+                textBox2.Clear();
+                textBox3.Clear();
                 if (label5 != null) label5.Text = "Введите код с картинки";
-                MessageBox.Show("Блокировка снята. Для входа требуется логин, пароль и капча.", "Разблокировано", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("Вы уверены, что хотите выйти?", "Выход", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-            {
-                Application.Exit();
-            }
-        }
-
-        private void button4_Click(object sender, EventArgs e)
-        {
-           FormSettings fs = new FormSettings();
-            fs.Show();
+            Application.Exit();
         }
     }
 }
