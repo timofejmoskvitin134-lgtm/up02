@@ -37,5 +37,10 @@ namespace moskv
             f.Show();
             this.Close();
         }
+
+        private void tovaroved_Load(object sender, EventArgs e)
+        {
+            SessionManager.Start(this);
+        }
     }
 }

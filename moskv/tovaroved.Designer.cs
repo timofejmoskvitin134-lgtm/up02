@@ -114,6 +114,7 @@
             this.Name = "tovaroved";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Магазин часов > Товаровед";
+            this.Load += new System.EventHandler(this.tovaroved_Load);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();

@@ -44,5 +44,10 @@ namespace moskv
             sv.Show();
             this.Hide();
         }
+
+        private void admin_Load(object sender, EventArgs e)
+        {
+            SessionManager.Start(this);
+        }
     }
 }

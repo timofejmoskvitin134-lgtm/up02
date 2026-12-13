@@ -10,11 +10,15 @@ namespace moskv
         {
             InitializeComponent();
             textBox3.PasswordChar = '*';
+            numericUpDownIdle.Value = Properties.Settings.Default.IdleTimeout > 0
+    ? Properties.Settings.Default.IdleTimeout
+    : 30;
         }
 
             private void button1_Click(object sender, EventArgs e)
             {
-                Properties.Settings.Default.DbHost = textBox1.Text;
+            Properties.Settings.Default.IdleTimeout = (int)numericUpDownIdle.Value;
+            Properties.Settings.Default.DbHost = textBox1.Text;
                 Properties.Settings.Default.DbUser = textBox2.Text;
                 Properties.Settings.Default.DbPass = textBox3.Text;
                 Properties.Settings.Default.Save();

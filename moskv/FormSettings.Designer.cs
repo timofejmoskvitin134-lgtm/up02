@@ -37,6 +37,9 @@ namespace moskv
             this.label3 = new System.Windows.Forms.Label();
             this.textBox3 = new System.Windows.Forms.TextBox();
             this.button1 = new System.Windows.Forms.Button();
+            this.label4 = new System.Windows.Forms.Label();
+            this.numericUpDownIdle = new System.Windows.Forms.NumericUpDown();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownIdle)).BeginInit();
             this.SuspendLayout();
             // 
             // textBox1
@@ -106,12 +109,45 @@ namespace moskv
             this.button1.UseVisualStyleBackColor = false;
             this.button1.Click += new System.EventHandler(this.button1_Click);
             // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(144, 213);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(135, 13);
+            this.label4.TabIndex = 7;
+            this.label4.Text = "Время бездействия (сек)";
+            // 
+            // numericUpDownIdle
+            // 
+            this.numericUpDownIdle.Location = new System.Drawing.Point(147, 229);
+            this.numericUpDownIdle.Maximum = new decimal(new int[] {
+            300,
+            0,
+            0,
+            0});
+            this.numericUpDownIdle.Minimum = new decimal(new int[] {
+            10,
+            0,
+            0,
+            0});
+            this.numericUpDownIdle.Name = "numericUpDownIdle";
+            this.numericUpDownIdle.Size = new System.Drawing.Size(132, 20);
+            this.numericUpDownIdle.TabIndex = 8;
+            this.numericUpDownIdle.Value = new decimal(new int[] {
+            30,
+            0,
+            0,
+            0});
+            // 
             // FormSettings
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.InactiveCaption;
             this.ClientSize = new System.Drawing.Size(452, 450);
+            this.Controls.Add(this.numericUpDownIdle);
+            this.Controls.Add(this.label4);
             this.Controls.Add(this.button1);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.textBox3);
@@ -122,6 +158,7 @@ namespace moskv
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "FormSettings";
             this.Text = "Настройки";
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownIdle)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -136,5 +173,7 @@ namespace moskv
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.TextBox textBox3;
         private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.NumericUpDown numericUpDownIdle;
     }
 }

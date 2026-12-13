@@ -51,5 +51,10 @@ namespace moskv
             uz.Show();
             this.Close();
         }
+
+        private void prodavan_Load(object sender, EventArgs e)
+        {
+            SessionManager.Start(this);
+        }
     }
 }
