@@ -16,7 +16,7 @@ namespace moskv
         {
             InitializeComponent();
             LoadProducts();
-            comboBox2.Items.AddRange(new[] { "Брак", "Порча", "Истечение срока годности", "Кража" });
+            comboBox2.Items.AddRange(new[] { "Брак", "Порча", "Форс-Мажор", "Кража" });
             comboBox2.SelectedIndex = 0;
         }
 

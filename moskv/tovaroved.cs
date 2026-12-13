@@ -42,5 +42,11 @@ namespace moskv
         {
             SessionManager.Start(this);
         }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            new WriteOffForm().Show();
+            this.Hide();
+        }
     }
 }
