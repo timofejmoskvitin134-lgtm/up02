@@ -58,5 +58,17 @@ namespace moskv.Properties {
                 this["DbPass"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("30")]
+        public int IdleTimeout {
+            get {
+                return ((int)(this["IdleTimeout"]));
+            }
+            set {
+                this["IdleTimeout"] = value;
+            }
+        }
     }
 }
