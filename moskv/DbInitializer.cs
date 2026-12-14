@@ -10,7 +10,11 @@ namespace moskv
     public static class DbInitializer
     {
         private const string ServerConn =
+<<<<<<< HEAD
             "Server=10.207.106.12;Port=3306;Database=db12;Uid=user12;Pwd=ma47;CharSet=utf8mb4;";
+=======
+            "Server=127.0.0.1;Port=3306;Uid=root;Pwd=root;CharSet=utf8mb4;";
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
         private const string DbName = "db12";
 
         public static void EnsureDatabase()

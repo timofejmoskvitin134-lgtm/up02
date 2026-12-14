@@ -9,12 +9,17 @@ namespace moskv
     public partial class WriteOffForm : Form
     {
         private const string ConnectionString =
+<<<<<<< HEAD
             "Server=10.207.106.12;Port=3306;Database=db12;Uid=user12;Pwd=ma47;CharSet=utf8mb4;";
+=======
+           "Server=127.0.0.1;Port=3306;Database=db12;Uid=root;Pwd=root;CharSet=utf8mb4;";
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
         private int _lastWriteOffId = 0;
 
         public WriteOffForm()
         {
             InitializeComponent();
+<<<<<<< HEAD
 
             // Заполняем причины списания
             comboBoxReason.Items.AddRange(new[] { "Брак", "Порча", "Истечение срока годности", "Кража" });
@@ -24,10 +29,16 @@ namespace moskv
 
             // Подписываемся на событие выбора товара
             comboBoxProduct.SelectedIndexChanged += comboBoxProduct_SelectedIndexChanged;
+=======
+            LoadProducts();
+            comboBox2.Items.AddRange(new[] { "Брак", "Порча", "Форс-Мажор", "Кража" });
+            comboBox2.SelectedIndex = 0;
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
         }
 
         private void LoadProducts()
         {
+<<<<<<< HEAD
             try
             {
                 using (var conn = new MySqlConnection(ConnectionString))
@@ -73,11 +84,23 @@ namespace moskv
             {
                 numericUpDownQty.Value = 0;
                 buttonWriteOff.Enabled = false; // Блокируем кнопку, если товара нет
+=======
+            using (var conn = new MySqlConnection(ConnectionString))
+            {
+                conn.Open();
+                var adapter = new MySqlDataAdapter("SELECT ProductArticleNumber, ProductName, ProductQuantityInStock FROM products", conn);
+                var table = new DataTable();
+                adapter.Fill(table);
+                comboBox1.DataSource = table;
+                comboBox1.DisplayMember = "ProductName";
+                comboBox1.ValueMember = "ProductArticleNumber";
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
             }
         }
 
         private void buttonWriteOff_Click(object sender, EventArgs e)
         {
+<<<<<<< HEAD
             if (comboBoxProduct.SelectedValue == null) return;
 
             string article = comboBoxProduct.SelectedValue.ToString();
@@ -198,6 +221,12 @@ namespace moskv
             string article = comboBoxProduct.SelectedValue.ToString();
             int qty = (int)numericUpDownQty.Value;
             string reason = comboBoxReason.Text;
+=======
+            if (comboBox1.SelectedValue == null) return;
+            string article = comboBox1.SelectedValue.ToString();
+            int qty = (int)numericUpDown1.Value;
+            string reason = comboBox2.Text;
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
 
             if (qty <= 0) { MessageBox.Show("Укажите количество"); return; }
 
@@ -250,7 +279,11 @@ namespace moskv
             catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
         }
 
+<<<<<<< HEAD
         private void button1_Click(object sender, EventArgs e)
+=======
+        private void buttonPrintAct_Click(object sender, EventArgs e)
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
         {
             if (_lastWriteOffId == 0) { MessageBox.Show("Сначала спишите товар."); return; }
 
@@ -283,6 +316,7 @@ namespace moskv
                 System.Diagnostics.Process.Start(sfd.FileName);
             }
         }
+<<<<<<< HEAD
 
         private void button5_Click(object sender, EventArgs e)
         {
@@ -293,4 +327,7 @@ namespace moskv
     }
 
 
+=======
+    }
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
 }

@@ -238,7 +238,11 @@
             // 
             // pictureBox1
             // 
+<<<<<<< HEAD
             this.pictureBox1.Location = new System.Drawing.Point(233, 557);
+=======
+            this.pictureBox1.Location = new System.Drawing.Point(409, 556);
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(98, 73);
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
@@ -248,7 +252,11 @@
             // label4
             // 
             this.label4.AutoSize = true;
+<<<<<<< HEAD
             this.label4.Location = new System.Drawing.Point(192, 557);
+=======
+            this.label4.Location = new System.Drawing.Point(368, 556);
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(35, 13);
             this.label4.TabIndex = 102;
@@ -257,7 +265,11 @@
             // label6
             // 
             this.label6.AutoSize = true;
+<<<<<<< HEAD
             this.label6.Location = new System.Drawing.Point(348, 556);
+=======
+            this.label6.Location = new System.Drawing.Point(216, 556);
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(57, 13);
             this.label6.TabIndex = 103;
@@ -265,7 +277,11 @@
             // 
             // richTextBox1
             // 
+<<<<<<< HEAD
             this.richTextBox1.Location = new System.Drawing.Point(411, 556);
+=======
+            this.richTextBox1.Location = new System.Drawing.Point(279, 556);
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
             this.richTextBox1.Name = "richTextBox1";
             this.richTextBox1.Size = new System.Drawing.Size(83, 73);
             this.richTextBox1.TabIndex = 104;

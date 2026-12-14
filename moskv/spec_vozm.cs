@@ -12,6 +12,7 @@ namespace moskv
     public partial class spec_vozm : Form
     {
         private const string ConnectionString =
+<<<<<<< HEAD
             "Server=10.207.106.12;Port=3306;Database=db12;Uid=user12;Pwd=ma47;CharSet=utf8mb4;";
 
         private const string DbHost = "10.207.106.12";
@@ -19,6 +20,15 @@ namespace moskv
         private const string DbName = "db12";
         private const string DbUser = "user12";
         private const string DbPassword = "ma47";
+=======
+            "Server=127.0.0.1;Port=3306;Database=db12;Uid=root;Pwd=root;CharSet=utf8mb4;";
+
+        private const string DbHost = "127.0.0.1";
+        private const string DbPort = "3306";
+        private const string DbName = "db12";
+        private const string DbUser = "root";
+        private const string DbPassword = "root";
+>>>>>>> 43029c41f966cda651aa8273e3dcfbcfb282fb5b
 
         public spec_vozm()
         {
